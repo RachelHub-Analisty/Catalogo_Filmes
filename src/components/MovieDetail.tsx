@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMovieDetails, posterUrl } from '../api/tmdb';
+import { TmdbError, getMovieDetails, posterUrl } from '../api/tmdb';
 import type { MovieDetails } from '../api/tmdb.types';
 import type { LibraryStatus, MovieSummary } from '../storage/library.types';
 import WatchProviders from './WatchProviders';
@@ -10,6 +10,7 @@ interface MovieDetailProps {
   statusOf: (id: number) => LibraryStatus | null;
   onMark: (movie: MovieSummary, status: LibraryStatus) => void;
   onClose: () => void;
+  onAuthError?: () => void;
 }
 
 type State =
@@ -17,7 +18,13 @@ type State =
   | { kind: 'error' }
   | { kind: 'done'; details: MovieDetails };
 
-export default function MovieDetail({ movieId, statusOf, onMark, onClose }: MovieDetailProps) {
+export default function MovieDetail({
+  movieId,
+  statusOf,
+  onMark,
+  onClose,
+  onAuthError,
+}: MovieDetailProps) {
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   useEffect(() => {
@@ -27,13 +34,15 @@ export default function MovieDetail({ movieId, statusOf, onMark, onClose }: Movi
       .then((details) => {
         if (active) setState({ kind: 'done', details });
       })
-      .catch(() => {
-        if (active) setState({ kind: 'error' });
+      .catch((e) => {
+        if (!active) return;
+        if (e instanceof TmdbError && e.status === 401) onAuthError?.();
+        setState({ kind: 'error' });
       });
     return () => {
       active = false;
     };
-  }, [movieId]);
+  }, [movieId, onAuthError]);
 
   const status = statusOf(movieId);
 

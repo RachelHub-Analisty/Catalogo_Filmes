@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { searchMovies } from '../api/tmdb';
+import { TmdbError, searchMovies } from '../api/tmdb';
 import type { Movie } from '../api/tmdb.types';
 import MovieGrid from '../components/MovieGrid';
 import type { LibraryStatus } from '../storage/library.types';
@@ -9,6 +9,7 @@ interface SearchResultsProps {
   query: string;
   statusOf: (id: number) => LibraryStatus | null;
   onOpen: (id: number) => void;
+  onAuthError?: () => void;
 }
 
 type State =
@@ -16,7 +17,12 @@ type State =
   | { kind: 'error' }
   | { kind: 'done'; movies: Movie[] };
 
-export default function SearchResults({ query, statusOf, onOpen }: SearchResultsProps) {
+export default function SearchResults({
+  query,
+  statusOf,
+  onOpen,
+  onAuthError,
+}: SearchResultsProps) {
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   useEffect(() => {
@@ -26,13 +32,15 @@ export default function SearchResults({ query, statusOf, onOpen }: SearchResults
       .then((movies) => {
         if (active) setState({ kind: 'done', movies });
       })
-      .catch(() => {
-        if (active) setState({ kind: 'error' });
+      .catch((e) => {
+        if (!active) return;
+        if (e instanceof TmdbError && e.status === 401) onAuthError?.();
+        setState({ kind: 'error' });
       });
     return () => {
       active = false;
     };
-  }, [query]);
+  }, [query, onAuthError]);
 
   if (state.kind === 'loading') {
     return <p className={styles.message}>Carregando…</p>;

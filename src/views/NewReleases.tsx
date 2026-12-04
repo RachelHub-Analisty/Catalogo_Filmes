@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { discoverNewOnStreaming } from '../api/tmdb';
+import { TmdbError, discoverNewOnStreaming } from '../api/tmdb';
 import type { Movie } from '../api/tmdb.types';
 import MovieGrid from '../components/MovieGrid';
 import type { LibraryStatus } from '../storage/library.types';
@@ -8,6 +8,7 @@ import styles from './ResultsView.module.css';
 interface NewReleasesProps {
   statusOf: (id: number) => LibraryStatus | null;
   onOpen: (id: number) => void;
+  onAuthError?: () => void;
 }
 
 type State =
@@ -15,7 +16,7 @@ type State =
   | { kind: 'error' }
   | { kind: 'done'; movies: Movie[] };
 
-export default function NewReleases({ statusOf, onOpen }: NewReleasesProps) {
+export default function NewReleases({ statusOf, onOpen, onAuthError }: NewReleasesProps) {
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   useEffect(() => {
@@ -25,13 +26,15 @@ export default function NewReleases({ statusOf, onOpen }: NewReleasesProps) {
       .then((movies) => {
         if (active) setState({ kind: 'done', movies });
       })
-      .catch(() => {
-        if (active) setState({ kind: 'error' });
+      .catch((e) => {
+        if (!active) return;
+        if (e instanceof TmdbError && e.status === 401) onAuthError?.();
+        setState({ kind: 'error' });
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [onAuthError]);
 
   if (state.kind === 'loading') {
     return <p className={styles.message}>Carregando novidades…</p>;
