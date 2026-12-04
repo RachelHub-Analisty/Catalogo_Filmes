@@ -44,24 +44,39 @@ npm run preview
 
 ## 4. Publicar com um endereço na internet
 
-Como é um site estático, qualquer hospedagem de arquivos estáticos serve. Duas
-opções simples:
+O site é estático, então já está tudo configurado para as duas formas mais
+comuns. Escolha uma. Depois de publicar, salve o endereço nos **favoritos** e
+abra quando quiser.
 
-### Netlify (recomendado, sem configurar quase nada)
+### Opção A — Netlify, arrastando a pasta (mais fácil, sem GitHub)
 
-- **Mais fácil:** entre em [app.netlify.com/drop](https://app.netlify.com/drop)
-  e arraste a pasta `dist/` gerada pelo build. Você recebe um endereço na hora.
-- **Conectando o repositório:** o arquivo `netlify.toml` já está configurado
-  (comando `npm run build`, pasta `dist`). Basta conectar este repositório no
-  Netlify.
+1. Rode `npm run build` (gera a pasta `dist/`).
+2. Entre em [app.netlify.com/drop](https://app.netlify.com/drop) e **arraste a
+   pasta `dist/`** para a página.
+3. Você recebe um endereço na hora (ex.: `https://algo-aleatorio.netlify.app`).
 
-Depois, salve o endereço nos **favoritos** do navegador e abra quando quiser.
+Para atualizar o site depois, rode `npm run build` de novo e arraste a nova
+`dist/`. O arquivo `netlify.toml` (já incluído) também permite **conectar o
+repositório** no Netlify, se preferir deploy automático — nesse caso o `base`
+fica `/` (padrão), sem ajustes.
 
-### GitHub Pages
+### Opção B — GitHub Pages, automático a cada mudança
 
-Também funciona, mas se o site ficar em `usuario.github.io/nome-do-repo/`, é
-preciso ajustar o `base` no `vite.config.ts` para `'/nome-do-repo/'` antes do
-build.
+O fluxo do GitHub Actions já está pronto em
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Ele compila e
+publica sozinho a cada `push` na branch `main`, e ajusta o caminho do site
+(`VITE_BASE`) automaticamente para o nome do repositório.
+
+1. Crie um repositório no GitHub e envie este projeto para lá (`git remote add
+   origin …` e `git push -u origin main`).
+2. No GitHub, vá em **Settings → Pages** e, em **Source**, escolha
+   **GitHub Actions**.
+3. A cada `push` na `main`, o site é publicado em
+   `https://SEU-USUARIO.github.io/NOME-DO-REPO/`. O endereço também aparece na
+   aba **Actions**, no resumo do deploy.
+
+Nada de senha/segredo é necessário: a sua chave do TMDB é digitada no navegador,
+não vai para o build.
 
 ## Rodar os testes
 
