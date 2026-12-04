@@ -32,6 +32,14 @@ export default function App() {
     setHasToken(true);
   }
 
+  function handleChangeKey() {
+    clearApiToken();
+    setAuthError(undefined);
+    setOpenId(null);
+    setView('inicio');
+    setHasToken(false);
+  }
+
   function goTo(next: View) {
     setView(next);
     setOpenId(null);
@@ -63,6 +71,9 @@ export default function App() {
                 onClick={() => goTo('listas')}
               >
                 Minhas listas
+              </button>
+              <button type="button" className={styles.keyBtn} onClick={handleChangeKey}>
+                Trocar chave
               </button>
             </nav>
           )}

@@ -89,6 +89,15 @@ test('abrir um card e marcar "Já assisti" reflete em Minhas listas', async () =
   expect(await screen.findByText('Duna')).toBeInTheDocument();
 });
 
+test('botão "Trocar chave" volta para a tela de configuração', async () => {
+  setApiToken('token-ok');
+  mockedDiscover.mockResolvedValue([]);
+  render(<App />);
+  await userEvent.click(screen.getByRole('button', { name: /trocar chave/i }));
+  expect(screen.getByText(/configurar acesso ao tmdb/i)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Início' })).toBeNull();
+});
+
 test('um erro 401 volta a pedir a chave do TMDB', async () => {
   setApiToken('token-invalido');
   mockedDiscover.mockRejectedValue(new TmdbError(401));
